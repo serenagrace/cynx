@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cynx"
+version = "0.1.0"
+description = "Nintendo Switch control plugin for Cynthia"
+readme = "README.md"
+license = "GPL-3.0-or-later"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "cynthia>=1.10.2,<2",
+    "nxbt @ git+https://github.com/serenagrace/nxbt@cynthia-patches",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "black", "isort", "pre-commit"]
+
+[tool.cynthia.plugin]
+api = 1
+name = "cynx"
+requires = []
+applications = ["cynx.applications"]
+daemons = ["cynx.wired:CyNXDaemon", "cynx.nxbt:NXBTDaemon"]
+cogs = []
+replaces = ["CyNXDaemon", "NXBTDaemon"]
+
+[tool.setuptools.packages.find]
+include = ["cynx*"]
+
+[tool.isort]
+profile = "black"
+py_version = 311
+
+[tool.black]
+target-version = ["py311"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

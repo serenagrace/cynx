@@ -1,0 +1,15 @@
+$encounter_roamer
+hold V
+hold X
+>
+hold A
+>
+>
+>
+>
+hold A
+hold A
+hold A
+hold B
+hold B
+bdsp_bag ? try_close_bag : encounter_proceed
