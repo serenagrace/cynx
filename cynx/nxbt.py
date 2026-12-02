@@ -9,16 +9,16 @@ from queue import Empty, Queue
 
 import nxbt
 from cynthia.daemons.daemon import Daemon
-from cynthia.utils.encounters import (
+from cynthia.utils.ipc import DaemonUnavailable
+from cynthia.utils.log import setup_logging
+
+from cynx.encounters import (
     DEFAULT_ENCOUNTER_LOG,
     START_MARKER,
     STOP_MARKER,
     average_interval_ms,
     marker_line,
 )
-from cynthia.utils.ipc import DaemonUnavailable
-from cynthia.utils.log import setup_logging
-
 from cynx.macros import (
     Macro,
     cynx_connect_setup,
@@ -34,6 +34,8 @@ from cynx.transport import (
     CyNXUnavailable,
 )
 from cynx.transport import request as cynx_request
+
+from .manager import ControllerPolicy
 
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.DEBUG)
@@ -85,9 +87,13 @@ class NXBTDaemon(Daemon):
     WORKER_STOP_SECONDS = 25
     WATCHDOG_MIN_SAMPLES = 15
     IPC_SERVICE = True
+    STATUS_FIELDS = ("backend",)
     WORKER_IPC = True
     CONFIG_SECTION = "nxbt"
     OPTIONAL_PEERS = ("CyNXDaemon", "CVDaemon")
+    STOP_BEFORE = ("CyNXDaemon",)
+    BOOT_CONFIG_PATHS = ("cynx.auto_connect",)
+    MANAGER_POLICY = ControllerPolicy
 
     @staticmethod
     def watchdog_timeout(drive, log_name):

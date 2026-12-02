@@ -35,7 +35,7 @@ def test_controller_daemons_are_owned_by_plugin(monkeypatch, tmp_path):
     try:
         assert manager.loaded_daemons["NXBTDaemon"].__module__ == "cynx.nxbt"
         assert manager.loaded_daemons["CyNXDaemon"].__module__ == "cynx.wired"
-        assert manager.ring is None
+        assert manager.resources == {}
         assert not plugins.disabled
     finally:
         asyncio.run(manager.stop_daemons())
@@ -49,6 +49,9 @@ def test_controller_commands_and_saved_macros_require_plugin(tmp_path):
         client = discord.Client(intents=discord.Intents.none())
         client.drive = Drive(tmp_path)
         client.plugins = PluginManager()
+        from cynthia.utils.plugin_events import NoticeHandlers
+
+        client.daemon_notice_handlers = NoticeHandlers()
         tree = CommandTree(client)
         try:
             await tree.load_commands()
@@ -81,7 +84,7 @@ def test_channel_input_uses_plugin_macro_tree(monkeypatch):
             running_daemons={"NXBTDaemon": daemon}, request=AsyncMock()
         )
         try:
-            await OnMessage().nxbt_action(
+            await OnMessage(action_type="nxbt").registered_action(
                 SimpleNamespace(dman=dman), SimpleNamespace(content="A")
             )
             dman.request.assert_awaited_once()
@@ -93,6 +96,19 @@ def test_channel_input_uses_plugin_macro_tree(monkeypatch):
     asyncio.run(run())
 
 
+def test_registered_channel_input_is_inert_after_plugin_is_disabled(monkeypatch):
+    from cynx import applications
+
+    handler = AsyncMock()
+    monkeypatch.setattr(applications, "channel_input", handler)
+    client = SimpleNamespace(plugins=SimpleNamespace(active={"cynx": object()}))
+    asyncio.run(applications.registered_channel_input(client, object()))
+    assert handler.await_count == 1
+    client.plugins.active.clear()
+    asyncio.run(applications.registered_channel_input(client, object()))
+    assert handler.await_count == 1
+
+
 def test_controller_and_cv_commands_can_load_together(tmp_path):
     pytest.importorskip("cycv.applications")
 
@@ -101,9 +117,14 @@ def test_controller_and_cv_commands_can_load_together(tmp_path):
         client = discord.Client(intents=discord.Intents.none())
         client.drive = Drive(tmp_path)
         client.plugins = PluginManager()
+        from cynthia.utils.plugin_events import NoticeHandlers
+
+        client.daemon_notice_handlers = NoticeHandlers()
         client.plugins.active = {
             "cynx": Plugin("cynx", "", applications=("cynx.applications",)),
-            "cycv": Plugin("cycv", "", applications=("cycv.applications",)),
+            "cycv": Plugin(
+                "cycv", "", applications=("cycv.applications", "cycv.pokemon")
+            ),
         }
         try:
             tree = CommandTree(client)
@@ -111,7 +132,15 @@ def test_controller_and_cv_commands_can_load_together(tmp_path):
             assert not errors
             assert all(
                 tree.get_command(name) is not None
-                for name in ("connect", "cynx", "show", "set_hunt", "set_status")
+                for name in (
+                    "connect",
+                    "cynx",
+                    "show",
+                    "set_hunt",
+                    "set_status",
+                    "pokemon",
+                    "ev",
+                )
             )
         finally:
             Macro._macro_tree = original_tree

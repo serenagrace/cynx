@@ -6,13 +6,13 @@ from cynthia.daemons.dman import daemon_running
 from cynthia.utils.auth import (
     is_owner,
     nonglobal_command,
-    nxbt_permission,
     privileged_only,
 )
 from cynthia.utils.embeds import make_embed
 from cynthia.utils.onmessage import OnMessage
 from discord import app_commands
 
+from cynx.auth import nxbt_permission
 from cynx.macros import Input, Macro, load_macros, submit_macro
 from cynx.nxbt import cynx_request
 from cynx.transport import CyNXError
@@ -28,6 +28,12 @@ async def channel_input(client, message):
         return
     macro = await submit_macro(dman, message.content)
     await dman.request("NXBTDaemon", "queue", macro=str(macro))
+
+
+async def registered_channel_input(client, message):
+    plugins = getattr(client, "plugins", None)
+    if plugins is not None and "cynx" in plugins.active:
+        await channel_input(client, message)
 
 
 async def connect_controller(interaction, backend=None):
@@ -434,7 +440,7 @@ class ControllerApplications:
         if Macro._macro_tree is None:
             Macro.bind_macro_tree({})
         load_macros(self.bot.drive)
-        OnMessage.action_handlers["nxbt"] = channel_input
+        OnMessage.action_handlers["nxbt"] = registered_channel_input
 
     def apps(self):
         return _commands

@@ -6,6 +6,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
+from cynthia.utils.config import Config
 
 from cynx.transport import (
     CyNXClient,
@@ -1180,7 +1181,7 @@ def test_worker_finishes_each_cynx_connection_once(monkeypatch, tmp_path, mode):
 
 
 def test_controller_processes_stop_before_release_and_discard_queued_work(
-    monkeypatch, tmp_path
+    monkeypatch, tmp_path, cynx_registry
 ):
     """Exercise real IPC processes with fake hardware, including shutdown ordering."""
     import multiprocessing
@@ -1247,7 +1248,7 @@ def test_controller_processes_stop_before_release_and_discard_queued_work(
         monkeypatch.setattr(cynx_worker, "CyNXClient", FakeClient)
         dman = SimpleNamespace(
             context=SimpleNamespace(
-                config=Namespace({"cynx_auto_connect": False}),
+                config=Config({"cynx_auto_connect": False}, registry=cynx_registry),
                 env=Namespace({}),
                 args=Namespace({}),
                 drive_path=str(tmp_path),
@@ -1255,9 +1256,7 @@ def test_controller_processes_stop_before_release_and_discard_queued_work(
             uns=manager.Namespace(),
             namespaces=manager.dict(),
             pending_state={},
-            ring=None,
-            native_ring=None,
-            audio_ring=None,
+            resources={},
             drive=Drive(tmp_path),
             endpoints={
                 "NXBTDaemon": str(tmp_path / "nxbt.sock"),
@@ -1374,7 +1373,9 @@ def test_controller_processes_stop_before_release_and_discard_queued_work(
                 daemon.close()
 
 
-def test_missing_cynx_peer_cannot_play_queued_inputs(monkeypatch, tmp_path):
+def test_missing_cynx_peer_cannot_play_queued_inputs(
+    monkeypatch, tmp_path, cynx_registry
+):
     import multiprocessing
 
     from cynthia.utils.drive import Drive
@@ -1389,7 +1390,7 @@ def test_missing_cynx_peer_cannot_play_queued_inputs(monkeypatch, tmp_path):
         monkeypatch.setattr(worker.nxbt, "Nxbt", lambda: calls.append("bluetooth"))
         dman = SimpleNamespace(
             context=SimpleNamespace(
-                config=Namespace({"cynx_auto_connect": False}),
+                config=Config({"cynx_auto_connect": False}, registry=cynx_registry),
                 env=Namespace({}),
                 args=Namespace({}),
                 drive_path=str(tmp_path),
@@ -1397,9 +1398,7 @@ def test_missing_cynx_peer_cannot_play_queued_inputs(monkeypatch, tmp_path):
             uns=manager.Namespace(),
             namespaces=manager.dict(),
             pending_state={},
-            ring=None,
-            native_ring=None,
-            audio_ring=None,
+            resources={},
             drive=Drive(tmp_path),
             endpoints={
                 "NXBTDaemon": str(tmp_path / "nxbt.sock"),
@@ -1473,7 +1472,7 @@ def test_cancelled_controller_request_clears_unconsumed_flag(operation):
 
 
 def test_disabled_cynx_process_status_does_not_construct_hardware(
-    monkeypatch, tmp_path
+    monkeypatch, tmp_path, cynx_registry
 ):
     import multiprocessing
     from unittest.mock import Mock
@@ -1489,7 +1488,7 @@ def test_disabled_cynx_process_status_does_not_construct_hardware(
     with multiprocessing.Manager() as manager:
         dman = SimpleNamespace(
             context=SimpleNamespace(
-                config=Namespace({"cynx_enabled": False}),
+                config=Config({"cynx_enabled": False}, registry=cynx_registry),
                 env=Namespace({}),
                 args=Namespace({}),
                 drive_path=None,
@@ -1497,9 +1496,7 @@ def test_disabled_cynx_process_status_does_not_construct_hardware(
             uns=manager.Namespace(),
             namespaces=manager.dict(),
             pending_state={},
-            ring=None,
-            native_ring=None,
-            audio_ring=None,
+            resources={},
             endpoints={"CyNXDaemon": str(tmp_path / "cynx.sock")},
         )
         daemon = worker.CyNXDaemon(dman)
@@ -1536,7 +1533,7 @@ def test_disabled_cynx_process_status_does_not_construct_hardware(
     ],
 )
 def test_actual_controller_child_notifies_bot_on_playback_transitions(
-    monkeypatch, tmp_path, mode, expected
+    monkeypatch, tmp_path, mode, expected, cynx_registry
 ):
     import multiprocessing
 
@@ -1584,7 +1581,7 @@ def test_actual_controller_child_notifies_bot_on_playback_transitions(
         uns.cynx_switch_connected = True
         dman = SimpleNamespace(
             context=SimpleNamespace(
-                config=Namespace({}),
+                config=Config({}, registry=cynx_registry),
                 env=Namespace({}),
                 args=Namespace({}),
                 drive_path=str(tmp_path),
@@ -1592,9 +1589,7 @@ def test_actual_controller_child_notifies_bot_on_playback_transitions(
             uns=uns,
             namespaces=manager.dict(),
             pending_state={},
-            ring=None,
-            native_ring=None,
-            audio_ring=None,
+            resources={},
             drive=Drive(tmp_path),
             endpoints={
                 "NXBTDaemon": str(tmp_path / "nxbt.sock"),

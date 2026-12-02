@@ -88,7 +88,7 @@ def test_onmessage_named_definition_is_uploaded_before_queue(monkeypatch):
         running_daemons={"NXBTDaemon": SimpleNamespace(connected=True)},
     )
     asyncio.run(
-        OnMessage().nxbt_action(
+        OnMessage(action_type="nxbt").registered_action(
             SimpleNamespace(dman=dman), SimpleNamespace(content="$custom\nB")
         )
     )
@@ -109,10 +109,10 @@ def test_onmessage_controller_input_uses_ipc_only_when_connected(monkeypatch):
     dman = SimpleNamespace(running_daemons={"NXBTDaemon": daemon}, request=AsyncMock())
     unit = OnMessage(action_type="nxbt")
     message = SimpleNamespace(content="A")
-    asyncio.run(unit.nxbt_action(SimpleNamespace(dman=dman), message))
+    asyncio.run(unit.registered_action(SimpleNamespace(dman=dman), message))
     dman.request.assert_not_awaited()
     daemon.connected = True
-    asyncio.run(unit.nxbt_action(SimpleNamespace(dman=dman), message))
+    asyncio.run(unit.registered_action(SimpleNamespace(dman=dman), message))
     dman.request.assert_awaited_once()
     assert dman.request.await_args.args == ("NXBTDaemon", "queue")
     assert isinstance(dman.request.await_args.kwargs["macro"], str)

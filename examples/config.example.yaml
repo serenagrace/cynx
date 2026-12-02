@@ -1,0 +1,13 @@
+# Merge these plugin settings into Cynthia config.yaml.
+cynx:
+  enabled: true
+  auto_connect: true
+  command_port: 3140
+  macro_port: 3141
+  heartbeat_interval: 1.0
+  discovery_timeout: 1.0
+  discovery_interval: 2.0
+nxbt:
+  encounter_reset: true
+  failsafe_macros:
+  - screen_record
