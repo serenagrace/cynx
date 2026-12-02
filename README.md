@@ -1,5 +1,8 @@
 # CyNX
 
+[![Cynthia](https://img.shields.io/github/v/release/serenagrace/cynthia?label=Cynthia)](https://github.com/serenagrace/cynthia)
+[![Tests](https://github.com/serenagrace/cynx/actions/workflows/tests.yml/badge.svg)](https://github.com/serenagrace/cynx/actions/workflows/tests.yml)
+
 CyNX is Cynthia's optional Nintendo Switch control plugin. It supports
 Bluetooth through NXBT and wired control through the separately installed
 [CyNX Wired](https://github.com/serenagrace/cynx-wired) service. CyCV is
