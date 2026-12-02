@@ -26,10 +26,12 @@ available. Wired control instead requires the separate CyNX Wired service.
 Install Cynthia with Python 3.11 and add this entry to `plugins.toml`:
 
 ```toml
-[[plugins]]
-name = "cynx"
-repository = "https://github.com/serenagrace/cynx.git"
+plugins = ["serenagrace/cynx"]
 ```
+
+Shorthand requires Cynthia 2.0.3 or later. Merge entries into your existing
+`plugins` array. Older hosts require explicitly named `[[plugins]]`
+entries with full GitHub URLs.
 
 Install plugins as the non-root owner of Cynthia's virtual environment and
 restart Cynthia. Existing `nxbt` and `cynx` configuration and permissions
