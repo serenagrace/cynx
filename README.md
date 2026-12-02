@@ -8,8 +8,22 @@ Bluetooth through NXBT and wired control through the separately installed
 [CyNX Wired](https://github.com/serenagrace/cynx-wired) service. CyCV is
 optional; fresh, confident scene results enable safe CV-assisted actions.
 
-The plugin requires Python 3.11 and a Cynthia build with plugin support.
-Add this entry to `plugins.toml`:
+## Installation
+
+Install the libraries needed to build NXBT's Python dependencies. For Bluetooth
+control, also install BlueZ and its compatibility utilities:
+
+```bash
+# Debian / Ubuntu
+sudo apt install bluez libdbus-1-dev libglib2.0-dev pkg-config
+
+# Arch Linux
+sudo pacman -S bluez bluez-utils bluez-deprecated-tools dbus glib2 pkgconf
+```
+
+Make sure Bluetooth is enabled and `hciconfig`, `hcitool`, and `sdptool` are
+available. Wired control instead requires the separate CyNX Wired service.
+Install Cynthia with Python 3.11 and add this entry to `plugins.toml`:
 
 ```toml
 [[plugins]]
@@ -21,11 +35,5 @@ Install plugins as the non-root owner of Cynthia's virtual environment and
 restart Cynthia. Existing `nxbt` and `cynx` configuration and permissions
 remain in effect. Store `CYNX_PASSPHRASE` in the working-directory `.env`,
 never on the drive.
-
-For development, install `.[dev]`, run `pre-commit install`, and run
-`python -m pytest`. Offline tests use simulated controllers and services.
-
-To bump the package version, run `python bin/bump_version.py patch` (or
-`minor`, `major`, or an explicit `X.Y.Z`); add `--dry-run` to preview it.
 
 Licensed under GPL-3.0-or-later; see [LICENSE](LICENSE).
