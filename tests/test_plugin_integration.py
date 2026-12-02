@@ -94,7 +94,7 @@ def test_channel_input_uses_plugin_macro_tree(monkeypatch):
 
 
 def test_controller_and_cv_commands_can_load_together(tmp_path):
-    pytest.importorskip("cycv")
+    pytest.importorskip("cycv.applications")
 
     async def run():
         original_tree = Macro._macro_tree
