@@ -19,10 +19,10 @@ def manager():
         "_last_restart",
         "_recovery_attempts",
         "_healthy_since",
-        "_guardian_incidents",
+        "_rowan_incidents",
     ):
         setattr(dman, name, {})
-    dman._guardian_snapshot = ()
+    dman._rowan_snapshot = ()
     dman._shutting_down = False
     dman.stalled_daemons = Mock(return_value=[])
     return dman
@@ -88,7 +88,7 @@ def test_non_allowlisted_controller_failure_stops_cynx_and_never_restarts(caplog
 
     async def timeout(*args, **kwargs):
         assert daemon.ns.run is False
-        assert not dman.guardian_failures
+        assert not dman.rowan_failures
         raise TimeoutError()
 
     dman.request = AsyncMock(side_effect=timeout)
@@ -96,14 +96,14 @@ def test_non_allowlisted_controller_failure_stops_cynx_and_never_restarts(caplog
 
     async def run():
         await dman._monitor_daemons_once()
-        incident = dman.guardian_failures
+        incident = dman.rowan_failures
         assert len(incident) == 1
         assert incident[0]["daemon"] == "NXBTDaemon"
         assert incident[0]["exhausted"] is True
         assert incident[0]["incident_id"]
         dman._needs_restart.add("NXBTDaemon")
         await dman._monitor_daemons_once()
-        assert dman.guardian_failures == incident
+        assert dman.rowan_failures == incident
         dman.request.assert_awaited_once_with(
             "CyNXDaemon", "command", command="stop", timeout=10
         )
