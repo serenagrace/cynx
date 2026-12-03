@@ -4,8 +4,26 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 from discord import app_commands
+from host_support import cynthia_host, cynthia_ipc
 
 from cynx import applications as nxbt_app
+
+
+def test_loop_command_uses_real_host_and_ipc(cynthia_host, cynthia_ipc):
+    async def run():
+        set_loop = AsyncMock(return_value={})
+        async with cynthia_host() as bot:
+            async with cynthia_ipc(bot, {"NXBTDaemon": {"set_loop": set_loop}}):
+                interaction = SimpleNamespace(
+                    client=bot,
+                    response=SimpleNamespace(defer=AsyncMock()),
+                    followup=SimpleNamespace(send=AsyncMock()),
+                )
+                await nxbt_app.loop.callback(interaction, True)
+                set_loop.assert_awaited_once_with(loop=True)
+                interaction.followup.send.assert_awaited_once()
+
+    asyncio.run(run())
 
 
 def test_nxbt_macro_autocomplete_is_bounded_and_case_insensitive(monkeypatch):
