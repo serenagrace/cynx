@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Controller inputs</title>
+    <style>
+        html, body { width: 100%; height: 100%; margin: 0; background: transparent; overflow: hidden; }
+    </style>
+</head>
+<body>
+    <!--PAD-->
+    <script>
+        const lag = Number(new URLSearchParams(location.search).get("lag")) || 0;
+        async function refreshInputs() {
+            try {
+                const response = await fetch("/api/inputs?delayed=true&feed=obs", {cache: "no-store"});
+                if (!response.ok) return;
+                const pressed = new Set((await response.json()).pressed);
+                setTimeout(() => {
+                    for (const el of document.querySelectorAll(".pad-key[id]")) {
+                        el.classList.toggle("on", pressed.has(el.id));
+                    }
+                }, lag);
+            } catch (e) {}
+        }
+        refreshInputs();
+        setInterval(refreshInputs, 100);
+    </script>
+</body>
+</html>

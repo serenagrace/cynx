@@ -4,21 +4,21 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cynx"
-version = "1.0.1"
+version = "1.1.0"
 description = "Nintendo Switch control plugin for Cynthia"
 readme = "README.md"
 license = "GPL-3.0-or-later"
 requires-python = ">=3.11,<3.12"
 dependencies = [
-    "cynthia>=2.0.1,<3",
+    "cynthia>=2.1.0,<3",
     "nxbt @ git+https://github.com/serenagrace/nxbt@cynthia-patches",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest", "black", "isort", "pre-commit"]
+dev = ["pytest", "black", "isort", "pre-commit", "httpx", "fastapi"]
 
 [tool.cynthia.plugin]
-config_defaults = "{\"cynx\":{\"enabled\":true,\"auto_connect\":true,\"command_port\":3140,\"macro_port\":3141,\"discovery_timeout\":1.0,\"discovery_interval\":2.0,\"heartbeat_interval\":1.0},\"nxbt\":{\"encounter_reset\":true,\"failsafe_macros\":[\"screen_record\"]}}"
+config_defaults = "{\"cynx\":{\"enabled\":true,\"auto_connect\":true,\"command_port\":3140,\"macro_port\":3141,\"discovery_timeout\":1.0,\"discovery_interval\":2.0,\"heartbeat_interval\":1.0,\"api_enabled\":true,\"overlay_enabled\":true},\"nxbt\":{\"encounter_reset\":true,\"failsafe_macros\":[\"screen_record\"]}}"
 config_aliases = { "encounter_reset" = "nxbt.encounter_reset", "failsafe_macros" = "nxbt.failsafe_macros" }
 config_prefixes = { "cynx_" = "cynx.", "nxbt_" = "nxbt." }
 environment = ["CYNX_PASSPHRASE"]
@@ -30,6 +30,10 @@ applications = ["cynx.applications"]
 daemons = ["cynx.wired:CyNXDaemon", "cynx.nxbt:NXBTDaemon"]
 cogs = []
 replaces = ["CyNXDaemon", "NXBTDaemon"]
+web = ["cynx.routes:create_router"]
+
+[tool.setuptools.package-data]
+cynx = ["site/html/*.html"]
 
 [tool.setuptools.packages.find]
 include = ["cynx*"]

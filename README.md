@@ -38,6 +38,11 @@ restart Cynthia. Existing `nxbt` and `cynx` configuration and permissions
 remain in effect. Store `CYNX_PASSPHRASE` in the working-directory `.env`,
 never on the drive.
 
+With CyAPI enabled, CyNX provides `/api/inputs` and `/pane/inputs` for
+macro-published controller inputs. Set `cynx.api_enabled` or
+`cynx.overlay_enabled` to false to disable either feature; both default to
+true. With CyCapture present, delayed inputs follow the web and OBS timing.
+
 ## Development
 
 Install the Python 3.11 development dependencies, then run
